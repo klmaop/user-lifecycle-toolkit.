@@ -1,48 +1,89 @@
-# User Lifecycle Toolkit
+# User Lifecycle Automation Toolkit
 
-A PowerShell portfolio project for validating user lifecycle requests from CSV. The default mode is preview-only: it validates input, identifies duplicates, prints planned actions, and writes a timestamped CSV log. It does not create, edit, or disable accounts.
+A portfolio-grade PowerShell operations project for processing user lifecycle requests safely. It validates intake data, detects duplicate request IDs and sign-in names, creates a human-readable action plan, summarizes blocked work, and writes timestamped CSV and JSON audit artifacts.
 
-## Files
+## Safety model
 
-- `Invoke-UserLifecycle.ps1` — validates CSV requests, displays a safe preview, and writes a log.
-- `requests.csv` — fictional sample requests using the reserved `example.test` domain.
-- `.gitignore` — excludes generated logs.
+This project is intentionally **preview-only**. `-WhatIf` is supported by the command interface, and no directory-writing commands exist in this version. `Ready` means the row passed validation; it does not mean an account was changed. The sample data uses the reserved `example.test` domain.
+
+## Repository layout
+
+```text
+.
+├── Invoke-UserLifecycle.ps1
+├── data\requests.csv
+├── src\LifecycleToolkit.ps1
+├── tests\LifecycleToolkit.Tests.ps1
+├── output\                 # generated reports; ignored by Git
+└── README.md
+```
 
 ## Requirements
 
-- Windows PowerShell 5.1 or PowerShell 7 for preview mode.
-- Microsoft Graph PowerShell Authentication and Users modules for the optional read-only Entra check.
+- PowerShell 7 recommended (preview mode also uses standard PowerShell cmdlets).
+- Pester 5 to run the test suite.
+- No Azure subscription is required for preview mode.
 
-## Run the local preview
-
-```powershell
-.\Invoke-UserLifecycle.ps1
-```
-
-Use alternate paths when needed:
+## Run a preview
 
 ```powershell
-.\Invoke-UserLifecycle.ps1 -CsvPath .\requests.csv -LogPath .\logs
+./Invoke-UserLifecycle.ps1
 ```
 
-The CSV needs these headers: `Action,FirstName,LastName,UserPrincipalName,Department`.
-
-Supported actions are `NewHire`, `ChangeDepartment`, and `Offboard`. Invalid rows and duplicate user principal names are marked `Blocked`. Valid rows are marked `Ready`; that means only that the request passed validation, not that an account action occurred.
-
-## Optional Entra read-only check
-
-The `-CheckEntraReadOnly` switch requests delegated `User.ReadBasic.All` access through Microsoft Graph and then disconnects. It does not create, update, or disable users.
+Choose an alternate input or report folder:
 
 ```powershell
-.\Invoke-UserLifecycle.ps1 -CheckEntraReadOnly
+./Invoke-UserLifecycle.ps1 -CsvPath ./data/requests.csv -OutputPath ./output
 ```
 
-This requires an approved Microsoft Graph sign-in in the current shell and tenant. The author's personal Azure tenant may block Microsoft Graph Command Line Tools using Security Defaults (error 530035). Do not disable security protections just to run this check; skip the switch if access is blocked.
+See JSON on screen too:
 
-## Logs
+```powershell
+./Invoke-UserLifecycle.ps1 -Json
+```
 
-Each run saves a timestamped CSV preview under `logs` by default. Generated logs may contain account identifiers, so they are excluded from Git.
+Use PowerShell's common `-WhatIf` parameter to preview report-file writing:
 
-## Safety boundary
+```powershell
+./Invoke-UserLifecycle.ps1 -WhatIf
+```
 
-This version is intentionally preview-only. It contains no account-writing commands. Real lifecycle actions should be added only in a dedicated test tenant, behind explicit confirmation and a dry-run/WhatIf workflow.
+The script never provisions, edits, or disables identities. It validates CSV rows and writes local audit files only.
+
+## CSV contract
+
+Required columns:
+
+```text
+RequestId,Action,FirstName,LastName,UserPrincipalName,Department,Manager,EffectiveDate
+```
+
+Supported actions: `NewHire`, `ChangeDepartment`, `Offboard`.
+
+Validation includes required columns, supported actions, action-specific fields, email-style UPN shape, duplicate request IDs, duplicate UPNs, and effective-date parsing. Invalid rows are marked `Blocked` with findings; valid rows are marked `Ready` with a planned action.
+
+## Reports and exit codes
+
+Each run writes timestamped files under `output/` (or `-OutputPath`):
+
+- `lifecycle-preview-<timestamp>.csv`
+- `lifecycle-preview-<timestamp>.json`
+
+Exit code `0` means all rows passed validation. Exit code `2` means one or more rows are blocked. Exit code `1` means the run failed before producing a preview.
+
+## Tests
+
+Install Pester if needed, then run:
+
+```powershell
+Install-Module Pester -Scope CurrentUser
+Invoke-Pester ./tests
+```
+
+## Interview talking points
+
+- Separation of intake, validation, presentation, and report writing.
+- Idempotency and duplicate detection before any future account operation.
+- Explicit preview-first safety boundary and actionable findings.
+- Structured audit artifacts and predictable exit codes for CI/schedulers.
+- Future work: add an adapter interface, tenant-scoped read-only inventory, approval gates, and only then guarded write operations in a dedicated lab tenant.

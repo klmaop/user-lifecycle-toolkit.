@@ -1,0 +1,6 @@
+RequestId,Action,FirstName,LastName,UserPrincipalName,Department,Manager,EffectiveDate
+REQ-1001,NewHire,Avery,Stone,avery.stone@example.test,IT,manager@example.test,2027-01-15
+REQ-1002,ChangeDepartment,Jordan,Lee,jordan.lee@example.test,Finance,manager@example.test,2027-01-20
+REQ-1003,Offboard,Casey,Reed,casey.reed@example.test,Operations,manager@example.test,2027-01-31
+REQ-1004,NewHire,Riley,Nguyen,riley.nguyen@example.test,Security,manager@example.test,not-a-date
+REQ-1005,Unknown,Sam,Example,sam.example@example.test,IT,manager@example.test,2027-02-01
