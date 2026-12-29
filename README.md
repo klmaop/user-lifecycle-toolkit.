@@ -80,7 +80,7 @@ Install-Module Pester -Scope CurrentUser
 Invoke-Pester ./tests
 ```
 
-## Interview talking points
+## Future Plans
 
 - Separation of intake, validation, presentation, and report writing.
 - Idempotency and duplicate detection before any future account operation.
