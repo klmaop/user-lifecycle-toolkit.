@@ -1,0 +1,4 @@
+Action,FirstName,LastName,UserPrincipalName,Department
+NewHire,Avery,Stone,avery.stone@example.test,IT
+ChangeDepartment,Jordan,Lee,jordan.lee@example.test,Finance
+Offboard,Casey,Reed,casey.reed@example.test,Operations
